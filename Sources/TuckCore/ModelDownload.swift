@@ -1,8 +1,10 @@
 import CryptoKit
 import Foundation
 
-/// The naming models the app can download (the app's ModelCatalog.json): each file with its size and SHA-256, so a
-/// download is checked byte for byte. Written by eval/tools/model_catalog.py.
+/// The naming models the app can download, each file with its size and SHA-256, so a download is checked byte for byte.
+/// The app carries a list (ModelCatalog.json, written by eval/tools/model_catalog.py); a later one can come with the
+/// list of updates (`UpdateList`). Of each kind the first model that this version of the app can run is offered. The
+/// earlier models stay in the list behind it: a copy on someone's Mac is offered the new one.
 public struct ModelCatalog: Codable, Sendable, Equatable {
     public struct File: Codable, Sendable, Equatable {
         public var path: String
@@ -17,7 +19,7 @@ public struct ModelCatalog: Codable, Sendable, Equatable {
     }
 
     public struct Model: Codable, Sendable, Equatable, Identifiable {
-        public enum Kind: String, Codable, Sendable {
+        public enum Kind: String, Codable, Sendable, CaseIterable {
             /// The best names (the default where memory allows).
             case accurate
             /// Smaller and quicker, for Macs with little memory; names need editing more often.
@@ -32,24 +34,68 @@ public struct ModelCatalog: Codable, Sendable, Equatable {
         public var peakMemoryGB: Double
         public var msPerDocument: Int
         public var heldOutAccepted: Int
+        /// The first version of the app that can run it; nil: all of them.
+        public var minimumAppVersion: VersionNumber?
         public var files: [File]
 
+        public init(id: String, kind: Kind, peakMemoryGB: Double, msPerDocument: Int, heldOutAccepted: Int,
+                    minimumAppVersion: VersionNumber? = nil, files: [File]) {
+            self.id = id
+            self.kind = kind
+            self.peakMemoryGB = peakMemoryGB
+            self.msPerDocument = msPerDocument
+            self.heldOutAccepted = heldOutAccepted
+            self.minimumAppVersion = minimumAppVersion
+            self.files = files
+        }
+
         public var totalSize: Int64 { files.reduce(0) { $0 + $1.size } }
+
+        /// The id and the paths become a folder and files on this Mac, and the list may come from the network: only plain
+        /// names, nothing that could reach outside the models' folder.
+        var hasPlainNames: Bool {
+            Self.isPlainName(id) && !id.hasSuffix(".partial") && !files.isEmpty && files.count <= 1000
+                && files.allSatisfy { f in
+                    (0 ..< 1 << 40).contains(f.size)
+                        && f.path.split(separator: "/", omittingEmptySubsequences: false).allSatisfy(Self.isPlainName)
+                }
+        }
+
+        private static func isPlainName(_ s: some StringProtocol) -> Bool {
+            !s.isEmpty && s.count <= 200 && !s.hasPrefix(".")
+                && s.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || "._-".contains($0)) }
+        }
     }
 
     public static let supportedFormat = 1
 
     public var format: Int
+    /// Counts up with every published list: of two lists the app uses the later one.
+    public var revision: Int
     /// Where the files are: a URL template with `{id}` for the model and the file's path appended, e.g.
     /// "https://huggingface.co/<owner>/tuck-{id}/resolve/v1/" (a tag: the files the checksums were made from).
     /// nil: the models are not published.
     public var source: String?
     public var models: [Model]
 
-    public init(format: Int = supportedFormat, source: String?, models: [Model]) {
+    public init(format: Int = supportedFormat, revision: Int = 0, source: String?, models: [Model]) {
         self.format = format
+        self.revision = revision
         self.source = source
         self.models = models
+    }
+
+    /// Models that this version cannot read (a new kind) or that have unusual names are left out.
+    public init(from decoder: Decoder) throws {
+        struct Readable: Decodable {
+            let model: Model?
+            init(from decoder: Decoder) { model = try? Model(from: decoder) }
+        }
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        format = try c.decode(Int.self, forKey: .format)
+        revision = try c.decodeIfPresent(Int.self, forKey: .revision) ?? 0
+        source = try c.decodeIfPresent(String.self, forKey: .source)
+        models = try c.decode([Readable].self, forKey: .models).compactMap(\.model).filter(\.hasPlainNames)
     }
 
     public static func load(from url: URL) throws -> ModelCatalog {
@@ -64,11 +110,82 @@ public struct ModelCatalog: Codable, Sendable, Equatable {
         }.joined(separator: "/")
         return URL(string: (base.hasSuffix("/") ? base : base + "/") + path)
     }
+
+    /// One kind of model: the one on offer, and the one on this Mac – the same, or an earlier one until it is updated.
+    public struct Choice: Identifiable, Sendable, Equatable {
+        public let offered: Model
+        public let installed: Model?
+
+        public var id: Model.Kind { offered.kind }
+        public var hasUpdate: Bool { installed.map { $0.id != offered.id } ?? false }
+    }
+
+    /// The accurate and the fast model for version `app` of the app, as far as there is one. `installed`: the models on
+    /// this Mac, `selected`: the id of the one in use.
+    public func choices(installed: [Model], selected: String?, app: VersionNumber) -> [Choice] {
+        Model.Kind.allCases.compactMap { kind in
+            let offered = models.first { $0.kind == kind && $0.minimumAppVersion.map { $0 <= app } ?? true }
+            let here = installed.filter { $0.kind == kind }
+            // of two (an update that was interrupted) the one in use, or else the earlier one
+            guard let current = here.first(where: { $0.id == selected }) ?? here.first(where: { $0.id != offered?.id })
+                ?? here.first else { return offered.map { Choice(offered: $0, installed: nil) } }
+            // One that the list does not know came with a later list: nothing to replace it with.
+            let isKnown = models.contains { $0.id == current.id }
+            return Choice(offered: isKnown ? offered ?? current : current, installed: current)
+        }
+    }
+
+    /// `other` replaces this list: it is later and downloads from the same server. (A new list can bring new models, not
+    /// another place to get them from.)
+    public func isReplaced(by other: ModelCatalog) -> Bool {
+        other.format == Self.supportedFormat && other.revision > revision && other.server != nil
+            && other.server == server
+    }
+
+    private var server: String? {
+        guard let source, let u = URL(string: source.replacingOccurrences(of: "{id}", with: "id")),
+              let scheme = u.scheme, let host = u.host() else { return nil }
+        return scheme + "://" + host
+    }
+
+    // MARK: - Models on this Mac
+
+    /// Written next to the weights by the download: the model's own entry, so that it is recognized whatever the list
+    /// says by then.
+    static let entryFileName = "catalog-entry.json"
+
+    /// The complete models under `root`. A folder downloaded by Tuck 0.1 has no entry yet: this list tells what it is, and
+    /// it gets one.
+    public func installed(in root: URL) -> [Model] {
+        let fm = FileManager.default
+        var found: [Model] = []
+        for m in models where ModelDownloader.isComplete(m, at: root.appendingPathComponent(m.id)) {
+            found.append(m)
+            let entry = root.appendingPathComponent(m.id).appendingPathComponent(Self.entryFileName)
+            if !fm.fileExists(atPath: entry.path) { try? Self.writeEntry(of: m, in: entry.deletingLastPathComponent()) }
+        }
+        for folder in (try? fm.contentsOfDirectory(atPath: root.path))?.sorted() ?? []
+        where !found.contains(where: { $0.id == folder }) {
+            let u = root.appendingPathComponent(folder)
+            guard let data = try? Data(contentsOf: u.appendingPathComponent(Self.entryFileName)),
+                  let m = try? JSONDecoder().decode(Model.self, from: data), m.id == folder, m.hasPlainNames,
+                  ModelDownloader.isComplete(m, at: u) else { continue }
+            found.append(m)
+        }
+        return found
+    }
+
+    static func writeEntry(of model: Model, in folder: URL) throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        try encoder.encode(model).write(to: folder.appendingPathComponent(entryFileName), options: .atomic)
+    }
 }
 
 /// Downloads a model's files into `<root>/<id>`: first into `<root>/<id>.partial` (files already there with the right
 /// size and checksum are kept, so a stopped download goes on where it was), then the folder is renamed. Interrupted
-/// transfers resume a few times. The only network traffic of the app: nothing about the user is sent.
+/// transfers resume a few times. Besides `UpdateList.fetch` the only network traffic of the app: nothing about the user
+/// is sent.
 public final class ModelDownloader: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
     public struct Progress: Sendable, Equatable {
         public enum Phase: Sendable, Equatable { case downloading, verifying }
@@ -171,6 +288,7 @@ public final class ModelDownloader: NSObject, URLSessionDownloadDelegate, @unche
             checked += f.size
         }
         progress(Progress(phase: .verifying, bytes: model.totalSize, total: model.totalSize))
+        try ModelCatalog.writeEntry(of: model, in: partial)
         if fm.fileExists(atPath: final.path) { try fm.removeItem(at: final) }
         try fm.moveItem(at: partial, to: final)
         return final

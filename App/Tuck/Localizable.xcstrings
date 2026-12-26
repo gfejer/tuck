@@ -57,6 +57,34 @@
         }
       }
     },
+    "%@ download. The current model works until the new one is ready, then it is deleted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Download. Das bisherige Modell arbeitet weiter, bis das neue bereit ist, und wird dann gelöscht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga de %@. El modelo actual sigue funcionando hasta que el nuevo esté listo; después se elimina."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de %@. Le modèle actuel fonctionne jusqu’à ce que le nouveau soit prêt, puis il est supprimé."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ letöltés. A mostani modell addig működik, amíg az új el nem készül, utána törlődik."
+          }
+        }
+      }
+    },
     "%@ of %@": {
       "localizations": {
         "de": {
@@ -790,6 +818,62 @@
         }
       }
     },
+    "Check for updates": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Updates suchen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar actualizaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher des mises à jour"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frissítések keresése"
+          }
+        }
+      }
+    },
+    "Check for updates once a week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal pro Woche nach Updates suchen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar actualizaciones una vez por semana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher des mises à jour une fois par semaine"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hetente egyszer keressen frissítést"
+          }
+        }
+      }
+    },
     "Checking the files…": {
       "localizations": {
         "de": {
@@ -1010,6 +1094,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Az indítási elem nem módosítható: %@"
+          }
+        }
+      }
+    },
+    "Could not check for updates. Try again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Suche nach Updates ist fehlgeschlagen. Versuche es später noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han podido buscar actualizaciones. Inténtalo de nuevo más tarde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de rechercher des mises à jour. Réessayez plus tard."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A frissítések keresése nem sikerült. Próbáld újra később."
+          }
+        }
+      }
+    },
+    "Could not reach GitHub. Is this Mac online?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub ist nicht erreichbar. Ist dieser Mac online?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido conectar con GitHub. ¿Este Mac tiene conexión a Internet?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre GitHub. Ce Mac est-il connecté à Internet ?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A GitHub nem érhető el. Van internetkapcsolat?"
           }
         }
       }
@@ -1855,6 +1995,34 @@
         }
       }
     },
+    "Last checked: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt gesucht: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última comprobación: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière vérification : %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utolsó keresés: %@"
+          }
+        }
+      }
+    },
     "Lists the files lying loose in the folder, each with its proposed folder. Nothing moves until you confirm.": {
       "localizations": {
         "de": {
@@ -2075,6 +2243,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Az új letöltések itt jelennek meg."
+          }
+        }
+      }
+    },
+    "New version of the naming model: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Version des Benennungsmodells: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva versión del modelo de nombres: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle version du modèle de nommage : %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Új változat a névadó modellből: %@"
           }
         }
       }
@@ -2383,6 +2579,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Indítás bejelentkezéskor"
+          }
+        }
+      }
+    },
+    "Open download page": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download-Seite öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la página de descarga"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page de téléchargement"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letöltési oldal megnyitása"
           }
         }
       }
@@ -3367,6 +3591,34 @@
         }
       }
     },
+    "The new model does not work on this Mac. The current one stays in use.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das neue Modell funktioniert auf diesem Mac nicht. Das bisherige bleibt in Verwendung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nuevo modelo no funciona en este Mac. Se sigue usando el actual."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nouveau modèle ne fonctionne pas sur ce Mac. Le modèle actuel reste utilisé."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az új modell nem működik ezen a Macen. Marad a mostani."
+          }
+        }
+      }
+    },
     "The server refused the download (%lld).": {
       "localizations": {
         "de": {
@@ -3391,34 +3643,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "A szerver elutasította a letöltést (%lld)."
-          }
-        }
-      }
-    },
-    "This download is the only time Tuck goes online. It sends nothing about you or your files.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur für diesen Download geht Tuck online. Dabei wird nichts über dich oder deine Dateien gesendet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tuck solo se conecta a Internet para esta descarga. No envía nada sobre ti ni sobre tus archivos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tuck ne se connecte à Internet que pour ce téléchargement. Il n’envoie rien sur vous ni sur vos fichiers."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Tuck csak ehhez a letöltéshez kapcsolódik a hálózatra, és semmit nem küld rólad vagy a fájljaidról."
           }
         }
       }
@@ -3479,6 +3703,34 @@
         }
       }
     },
+    "To check, Tuck reads one small file on GitHub. It sends nothing about you or your files.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dafür liest Tuck eine kleine Datei auf GitHub. Dabei wird nichts über dich oder deine Dateien gesendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para comprobarlo, Tuck lee un pequeño archivo en GitHub. No envía nada sobre ti ni sobre tus archivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour vérifier, Tuck lit un petit fichier sur GitHub. Il n’envoie rien sur vous ni sur vos fichiers."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Tuck ehhez egy kis fájlt olvas be a GitHubról, és semmit nem küld rólad vagy a fájljaidról."
+          }
+        }
+      }
+    },
     "Try again": {
       "localizations": {
         "de": {
@@ -3503,6 +3755,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Újra"
+          }
+        }
+      }
+    },
+    "Tuck %@ is available.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuck %@ ist verfügbar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuck %@ ya está disponible."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuck %@ est disponible."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elérhető a Tuck %@."
+          }
+        }
+      }
+    },
+    "Tuck and its models are up to date.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuck und seine Modelle sind aktuell."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuck y sus modelos están actualizados."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuck et ses modèles sont à jour."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Tuck és a modelljei naprakészek."
+          }
+        }
+      }
+    },
+    "Tuck goes online only for this download and, if you allow it, to look for updates. It sends nothing about you or your files.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuck geht nur für diesen Download online und, wenn du es erlaubst, um nach Updates zu suchen. Dabei wird nichts über dich oder deine Dateien gesendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuck solo se conecta a Internet para esta descarga y, si lo permites, para buscar actualizaciones. No envía nada sobre ti ni sobre tus archivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuck ne se connecte à Internet que pour ce téléchargement et, si vous l’autorisez, pour rechercher des mises à jour. Il n’envoie rien sur vous ni sur vos fichiers."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Tuck csak ehhez a letöltéshez és, ha engedélyezed, a frissítések kereséséhez kapcsolódik a hálózatra, és semmit nem küld rólad vagy a fájljaidról."
           }
         }
       }
@@ -3615,6 +3951,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visszavonás"
+          }
+        }
+      }
+    },
+    "Update": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frissítés"
+          }
+        }
+      }
+    },
+    "Update available…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update verfügbar …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización disponible…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour disponible…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frissítés érhető el…"
+          }
+        }
+      }
+    },
+    "Updates": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mises à jour"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frissítések"
           }
         }
       }

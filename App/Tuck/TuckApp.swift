@@ -51,6 +51,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             item?.close()
             settings?.show()
         }
+        model.openUpdates = { [weak item, weak settings] in
+            item?.close()
+            settings?.show(page: .updates)
+        }
         model.openHistory = { [weak item, weak history] in
             item?.close()
             history?.show()

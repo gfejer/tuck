@@ -29,6 +29,12 @@ struct MainView: View {
                 .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
             }
             statusLine
+            if model.hasUpdate {
+                Button { model.openUpdates?() } label: {
+                    Label("Update available…", systemImage: "arrow.down.circle")
+                }
+                .buttonStyle(.borderless)
+            }
             ForEach(model.processing, id: \.self) { name in
                 HStack(spacing: 6) {
                     ProgressView()

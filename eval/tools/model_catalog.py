@@ -11,6 +11,10 @@ document (tuck-name); HELD_OUT_ACCEPTED: accept~ in % on the held-out documents 
   pinned to a tag so that later commits to main cannot break the checksums);
 kept from the existing catalog when omitted, null while the models are not published.
 The folder of each model must hold its tuck-model.json (eval/tools/model_descriptor.py); its name is the model's id.
+
+The app offers the first model of each kind. The models given here come first; those already in the catalog stay behind
+them, so that the app still recognizes a copy on someone's Mac. If a model needs a newer app than the released one, add
+"minimumAppVersion": "<version>" to its entry by hand. Afterwards run App/make-update-list.py.
 """
 import argparse
 import hashlib
@@ -61,9 +65,13 @@ def main():
         if kind not in ("accurate", "fast"):
             sys.exit(f"KIND must be accurate or fast, not {kind!r}")
         models.append(model_entry(Path(folder), kind, float(peak), int(ms), int(accepted)))
-    catalog = {"format": 1, "source": source, "models": models}
+    given = {m["id"] for m in models}
+    models += [m for m in old.get("models", []) if m["id"] not in given]
+    catalog = {"format": 1, "revision": old.get("revision", 0), "source": source, "models": models}
+    if catalog != old:
+        catalog["revision"] += 1  # the app takes the later one of two lists
     out.write_text(json.dumps(catalog, indent=2) + "\n")
-    print(f"{out}: {len(models)} models, source {source!r}", file=sys.stderr)
+    print(f"{out}: {len(models)} models, revision {catalog['revision']}, source {source!r}", file=sys.stderr)
 
 
 if __name__ == "__main__":

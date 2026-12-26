@@ -32,6 +32,7 @@ download finished (FSEvents on the watched folder)
 | Photos and screenshots | Never renamed | Their descriptions were right about 30% of the time |
 | Folders | By format first, documents by content | A subfolder per issuer is experimental: the folder is then right for 74% of documents instead of 85% |
 | Distribution | Outside the App Store, not sandboxed | A sandboxed version would need folder access by bookmark |
+| Updates | One small file in this repository, read on request; weekly only if turned on | Nothing goes online unasked, and a better model does not need a new version of the app |
 
 ## Knowing when a download is finished
 
@@ -98,6 +99,22 @@ MLX-Swift gives the same answer as Python's mlx-lm for about 90% of files. The l
 
 If you use llama.cpp: free the context, the model and the backend before exit, or its Metal backend asserts. Its
 memory-mapped weights do not show up in `phys_footprint`; measure the resident size.
+
+## Updates
+
+`updates.json` in this repository names the newest version of the app and lists the models. `App/make-update-list.py`
+writes it.
+
+- Every released version keeps reading this file at the same address. Fields may be added, but never get another meaning.
+  A model that a version cannot read or run is skipped.
+- A list of models replaces the present one only if it is later and downloads from the same server. Ids and paths become
+  folders and files, so anything but plain names is refused, and every file is checked against its SHA-256.
+- A new model is downloaded next to the old one and loaded once. Only then does it take over, and the old one is deleted.
+  If it does not load, the old one stays.
+- A downloaded model keeps its own entry of the list (`catalog-entry.json`), so it is recognized even when a later list
+  no longer has it.
+- The app does not replace itself. An updater such as Sparkle may not load in an app with an ad-hoc signature, so this
+  waits for a Developer ID.
 
 ## macOS pitfalls
 

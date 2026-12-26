@@ -65,6 +65,21 @@ struct DownloadProgressRow: View {
     }
 }
 
+/// How the download of a model goes: nothing if there is none.
+struct DownloadState: View {
+    let model: AppModel
+    let entry: ModelCatalog.Model
+
+    var body: some View {
+        if let d = model.models.download, d.id == entry.id {
+            switch d.state {
+            case .running(let progress): DownloadProgressRow(model: model, progress: progress)
+            case .failed(let error): DownloadErrorText(model: model, error: error).font(.caption)
+            }
+        }
+    }
+}
+
 struct DownloadErrorText: View {
     let model: AppModel
     let error: ModelStore.DownloadError
@@ -79,6 +94,8 @@ struct DownloadErrorText: View {
                 Text("The server refused the download (\(status)).")
             case .damaged:
                 Text("The downloaded file is damaged. Try again.")
+            case .unusable:
+                Text("The new model does not work on this Mac. The current one stays in use.")
             case .other(let message):
                 Text("Download failed: \(message)")
             }
@@ -110,7 +127,7 @@ struct WelcomeView: View {
 
     private var chosen: ModelCatalog.Model? {
         // the user's pick, else the one downloading or in use, else the one suited to this Mac
-        store.models.first { $0.id == (choice ?? store.download?.id ?? store.selectedID ?? store.recommended?.id) }
+        store.models.first { $0.id == (choice ?? store.download?.id ?? store.selectedID) } ?? store.recommended
     }
 
     var body: some View {
@@ -145,6 +162,7 @@ struct WelcomeView: View {
                         .disabled(store.isDownloadingAny || model.status == .ready)
                 }
             }
+            Toggle("Check for updates once a week", isOn: Bindable(model.updates).checksWeekly)
             footer
         }
         .padding(24)
@@ -179,7 +197,10 @@ struct WelcomeView: View {
                     DownloadErrorText(model: model, error: error)
                 }
                 HStack(alignment: .firstTextBaseline) {
-                    Text("This download is the only time Tuck goes online. It sends nothing about you or your files.")
+                    Text("""
+                        Tuck goes online only for this download and, if you allow it, to look for updates. It sends \
+                        nothing about you or your files.
+                        """)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

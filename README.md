@@ -44,6 +44,9 @@ whether you trust it.
 3. In *System Settings › Privacy & Security*, scroll down to *Security* and choose *Open Anyway*.
 4. Choose a language and a model in the welcome window. The model is downloaded once (1 or 3.5 GB).
 
+*Settings › Updates* looks for a new version of Tuck and of its models, when you press the button or once a week if you
+turn that on. A new model takes one click; a new version of the app you download from Releases.
+
 Until the app has a Developer ID, macOS asks for access to the Downloads folder again after every update. You can also
 [build it yourself](#building).
 
@@ -87,8 +90,9 @@ Files are sorted by format first. Documents are then sorted by what they are abo
 
 ## Privacy
 
-- **Your files never leave your Mac.** Tuck goes online only to download its model. No account, no API key, no
-  telemetry.
+- **Your files never leave your Mac.** Tuck goes online only to download its model and to look for updates, and the
+  weekly check is off until you turn it on. As with any download, Hugging Face and GitHub see your IP address, but
+  nothing about your files. No account, no API key, no telemetry.
 - The rename history, kept for undo, stays in `~/Library/Application Support/Tuck/`. The source URL of a download
   helps the naming but is never logged.
 - **The model was never trained on anyone's personal files,** only on public web documents and synthetic ones.

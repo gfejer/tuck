@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import TuckCore
 
-/// The downloadable naming models (ModelCatalog.json): which are on this Mac, which one is in use, and the download.
+/// The downloadable naming models (`ModelCatalog`): which are on this Mac, which one is in use, and the download.
 /// The models live in ~/Library/Application Support/Tuck/Models/<id>.
 @MainActor @Observable
 final class ModelStore {
@@ -16,13 +16,16 @@ final class ModelStore {
         case notEnoughSpace(needed: Int64, available: Int64)
         case server(Int)
         case damaged
+        /// The new version of a model could not be loaded: the old one stays.
+        case unusable
         case other(String)
     }
 
-    /// nil if the app's catalog is missing or unreadable (a broken build).
-    let catalog: ModelCatalog?
+    /// The app's own list, or a later one that came with the list of updates. nil: the app's list is missing or
+    /// unreadable (a broken build).
+    private(set) var catalog: ModelCatalog?
     let root: URL
-    private(set) var installed: Set<String> = []
+    private(set) var installed: [ModelCatalog.Model] = []
     /// The model in use (UserDefaults "Model").
     private(set) var selectedID: String?
     /// The download of one model at a time.
@@ -30,6 +33,8 @@ final class ModelStore {
 
     /// Called when the model in use changed (the app loads it).
     @ObservationIgnored var onSelect: (() -> Void)?
+    /// Loads the model in a folder once; throws if it does not work on this Mac.
+    @ObservationIgnored var tryOut: ((URL) async throws -> Void)?
     @ObservationIgnored private var downloader: ModelDownloader?
     @ObservationIgnored private var downloadTask: Task<Void, Never>?
 
@@ -45,7 +50,22 @@ final class ModelStore {
         refresh()
     }
 
-    var models: [ModelCatalog.Model] { catalog?.models ?? [] }
+    /// The accurate and the fast model: what is on offer and what is on this Mac.
+    var choices: [ModelCatalog.Choice] {
+        catalog?.choices(installed: installed, selected: selectedID, app: .app) ?? []
+    }
+
+    /// The models to choose from, one of each kind.
+    var models: [ModelCatalog.Model] { choices.map(\.offered) }
+
+    var hasUpdate: Bool { choices.contains(where: \.hasUpdate) }
+
+    /// Takes over a list of models that came with the list of updates, if it is later than the present one.
+    func offer(_ other: ModelCatalog) {
+        guard let catalog, catalog.isReplaced(by: other) else { return }
+        self.catalog = other
+        refresh()
+    }
 
     /// Where the files are downloaded from: the catalog's source, or "ModelSource" (development: a local server).
     var source: String? {
@@ -65,20 +85,20 @@ final class ModelStore {
 
     /// The folder of the model in use, if it is on this Mac.
     var selectedFolder: URL? {
-        guard let id = selectedID, installed.contains(id) else { return nil }
+        guard let id = selectedID, isInstalled(id) else { return nil }
         return folder(id)
     }
 
-    /// Looks for the catalog's models on disk; with nothing chosen yet, an installed one is taken.
+    func isInstalled(_ id: String) -> Bool { installed.contains { $0.id == id } }
+
+    /// Looks for models on disk; with nothing chosen yet, an installed one is taken.
     func refresh() {
-        installed = Set(models.filter { ModelDownloader.isComplete($0, at: folder($0.id)) }.map(\.id))
-        if selectedFolder == nil, let first = models.first(where: { installed.contains($0.id) }) {
-            setSelected(first.id)
-        }
+        installed = catalog?.installed(in: root) ?? []
+        if selectedFolder == nil, let first = choices.lazy.compactMap(\.installed).first { setSelected(first.id) }
     }
 
     func select(_ model: ModelCatalog.Model) {
-        guard installed.contains(model.id), selectedID != model.id else { return }
+        guard isInstalled(model.id), selectedID != model.id else { return }
         setSelected(model.id)
         onSelect?()
     }
@@ -98,7 +118,8 @@ final class ModelStore {
         return false
     }
 
-    /// Downloads the model and starts using it.
+    /// Downloads the model and starts using it. If there is an earlier one of its kind on this Mac, that one works until
+    /// the new one is ready and has been loaded once; then it is deleted (and the new one takes over if it was in use).
     func startDownload(_ model: ModelCatalog.Model) {
         guard let source, !isDownloadingAny else { return }
         let downloader = ModelDownloader()
@@ -110,12 +131,9 @@ final class ModelStore {
         }
         downloadTask = Task { [weak self] in
             do {
-                _ = try await downloader.download(model, source: source, into: root, progress: report)
-                guard let self else { return }
-                self.download = nil
-                self.installed.insert(model.id)
-                self.setSelected(model.id)
-                self.onSelect?()
+                let folder = try await downloader.download(model, source: source, into: root, progress: report)
+                try await self?.finish(model, in: folder)
+                self?.download = nil
             } catch ModelDownloader.Failure.cancelled {
                 self?.download = nil
             } catch {
@@ -123,6 +141,28 @@ final class ModelStore {
             }
             self?.downloader = nil
         }
+    }
+
+    private struct Unusable: Error {}
+
+    /// A downloaded model is put to use, in place of the earlier ones of its kind.
+    private func finish(_ model: ModelCatalog.Model, in folder: URL) async throws {
+        let earlier = installed.filter { $0.kind == model.kind && $0.id != model.id }
+        if !earlier.isEmpty {
+            do {
+                try await tryOut?(folder)
+            } catch {
+                removeFiles(of: model.id)
+                throw Unusable()
+            }
+        }
+        refresh()
+        if earlier.isEmpty || earlier.contains(where: { $0.id == selectedID }) {
+            setSelected(model.id)
+            onSelect?()
+        }
+        for m in earlier { removeFiles(of: m.id) }
+        refresh()
     }
 
     private func progressed(_ p: ModelDownloader.Progress, of id: String) {
@@ -136,9 +176,8 @@ final class ModelStore {
 
     /// Deletes a downloaded model. If it was in use, another installed one takes over, or the app has none.
     func delete(_ model: ModelCatalog.Model) {
-        try? FileManager.default.removeItem(at: folder(model.id))
-        try? FileManager.default.removeItem(at: root.appending(path: model.id + ".partial", directoryHint: .isDirectory))
-        installed.remove(model.id)
+        removeFiles(of: model.id)
+        installed.removeAll { $0.id == model.id }
         if selectedID == model.id {
             setSelected(nil)
             refresh()  // another installed model, if any
@@ -146,8 +185,14 @@ final class ModelStore {
         }
     }
 
+    private func removeFiles(of id: String) {
+        try? FileManager.default.removeItem(at: folder(id))
+        try? FileManager.default.removeItem(at: root.appending(path: id + ".partial", directoryHint: .isDirectory))
+    }
+
     private static func downloadError(_ error: Error) -> DownloadError {
-        switch error as? ModelDownloader.Failure {
+        if error is Unusable { return .unusable }
+        return switch error as? ModelDownloader.Failure {
         case .notEnoughSpace(let needed, let available): .notEnoughSpace(needed: needed, available: available)
         case .server(let status, _): .server(status)
         case .checksumMismatch: .damaged

@@ -7,8 +7,8 @@ the decisions, the reasons and the pitfalls we already hit.
 ## Rules
 
 - macOS 26+, Swift 6, SwiftUI, and AppKit where it is needed.
-- **Fully local.** User data never goes to the network; the only download is the model. No API keys, no telemetry. File
-  names and source URLs are not logged.
+- **Fully local.** User data never goes to the network. The app downloads only the model and, when the user asks or has
+  turned on the weekly check, `updates.json`. No API keys, no telemetry. File names and source URLs are not logged.
 - The model returns `docType`, `title` and `issuer`, nothing else. The date is the download date, computed in code, and the
   file name comes from a template.
 - The type and the folder names follow the user's language. The title stays in the document's language.
@@ -38,6 +38,9 @@ the decisions, the reasons and the pitfalls we already hit.
   - `App/third-party-licenses.sh` refreshes the license list after a dependency changes.
 - `App/Tuck/ModelCatalog.json`: the downloadable models, written by `eval/tools/model_catalog.py`. The weights are on
   Hugging Face at `gfejer/tuck-<id>`, tag `v1`. New weights get a new id and repository; tagged files are never replaced.
+- `updates.json`: what the app reads when it looks for updates, live as soon as it is on `main`. Written by
+  `App/make-update-list.py` after a release (`--app <version>`) or a new model was published. Released versions keep
+  reading it: only add fields.
 - `eval/`, `train/`: see their READMEs. Python is 3.12, in `.venv`.
 - After installing a new Xcode: `sudo xcodebuild -license`, then `xcodebuild -downloadComponent MetalToolchain`. Without it
   MLX's shaders do not compile.

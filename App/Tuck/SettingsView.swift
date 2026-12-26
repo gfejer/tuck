@@ -9,13 +9,14 @@ import TuckCore
 @MainActor
 final class SettingsWindow: NSObject {
     enum Page: Int, CaseIterable {
-        case general, folders, model
+        case general, folders, model, updates
 
         var symbol: String {
             switch self {
             case .general: "gearshape"
             case .folders: "folder"
             case .model: "cpu"
+            case .updates: "arrow.down.circle"
             }
         }
 
@@ -24,6 +25,7 @@ final class SettingsWindow: NSObject {
             case .general: String(localized: "General", bundle: bundle)
             case .folders: String(localized: "Folders", bundle: bundle)
             case .model: String(localized: "Model", bundle: bundle)
+            case .updates: String(localized: "Updates", bundle: bundle)
             }
         }
     }
@@ -160,6 +162,7 @@ struct SettingsPage: View {
         case .general: GeneralSettings(model: model)
         case .folders: FolderSettings(model: model)
         case .model: ModelSettings(model: model)
+        case .updates: UpdateSettings(model: model, updates: model.updates)
         }
     }
 }
@@ -212,8 +215,9 @@ struct ModelSettings: View {
     var body: some View {
         Form {
             Section {
-                ForEach(model.models.models) { entry in
-                    ModelRow(model: model, entry: entry)
+                ForEach(model.models.choices) { choice in
+                    ModelRow(model: model, entry: choice.installed ?? choice.offered)
+                    if choice.hasUpdate { ModelUpdateRow(model: model, choice: choice) }
                 }
                 if !model.models.canDownload {
                     Text("""
@@ -316,7 +320,7 @@ struct ModelRow: View {
     @State private var confirmDelete = false
 
     private var store: ModelStore { model.models }
-    private var installed: Bool { store.installed.contains(entry.id) }
+    private var installed: Bool { store.isInstalled(entry.id) }
     private var inUse: Bool {
         installed && model.modelDirectoryOverride == nil && store.selectedID == entry.id
     }
@@ -338,12 +342,7 @@ struct ModelRow: View {
                 Spacer()
                 controls
             }
-            if let d = store.download, d.id == entry.id {
-                switch d.state {
-                case .running(let progress): DownloadProgressRow(model: model, progress: progress)
-                case .failed(let error): DownloadErrorText(model: model, error: error).font(.caption)
-                }
-            }
+            DownloadState(model: model, entry: entry)
         }
         .confirmationDialog(Text("Delete this model?"), isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) { store.delete(entry) }

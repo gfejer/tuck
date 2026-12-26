@@ -202,7 +202,10 @@ final class AppModel {
     }
 
     /// The downloadable models and the one in use.
-    let models = ModelStore()
+    let models: ModelStore
+    /// Looks for a newer Tuck and newer models.
+    let updates: UpdateChecker
+    var hasUpdate: Bool { updates.newerVersion != nil || models.hasUpdate }
 
     private(set) var modelState = ModelState.loading
     /// The weights are in memory right now (they are loaded on demand and freed when idle).
@@ -282,6 +285,8 @@ final class AppModel {
     /// Called after the queue changed (`true`: a suggestion was added).
     @ObservationIgnored var onQueueChange: ((Bool) -> Void)?
     @ObservationIgnored var openSettings: (() -> Void)?
+    /// The settings page with the updates.
+    @ObservationIgnored var openUpdates: (() -> Void)?
     @ObservationIgnored var openHistory: (() -> Void)?
     /// The welcome window with the model download.
     @ObservationIgnored var openWelcome: (() -> Void)?
@@ -302,6 +307,8 @@ final class AppModel {
     private static let maxActivity = 50
 
     init() {
+        models = ModelStore()
+        updates = UpdateChecker(models: models)
         language = UserDefaults.standard.string(forKey: "Language").flatMap(AppLanguage.init) ?? .system
         openOnSuggestion = UserDefaults.standard.object(forKey: "OpenOnSuggestion") as? Bool ?? true
         // integer(forKey:) also reads a "-KeepModelLoadedSeconds 60" launch argument (a string)
@@ -324,6 +331,7 @@ final class AppModel {
         }
         renames = history.records.reversed()
         models.onSelect = { [weak self] in self?.loadModel() }
+        models.tryOut = { [weak self] in try await self?.tryOut($0) }
     }
 
     var locale: Locale { Locale(identifier: language.resolved) }
@@ -568,6 +576,15 @@ final class AppModel {
     func start() {
         loadModel()
         startWatcher()
+        updates.start()
+    }
+
+    /// Loads a downloaded model once, before it replaces an earlier one.
+    private func tryOut(_ folder: URL) async throws {
+        await managed?.unload()  // two of them at once could be too much for the memory
+        let m = try ManagedNamingModel(directory: folder, idleTimeout: nil, prefillStepSize: Self.prefillStepSize)
+        try await m.preload()
+        await m.unload()
     }
 
     /// Checks the model directory (cheap: tuck-model.json); the weights load on the first download.
@@ -998,13 +1015,13 @@ final class AppModel {
         activity.insert(a, at: 0)
         if activity.count > Self.maxActivity { activity.removeLast(activity.count - Self.maxActivity) }
     }
+}
 
-    /// Development only: stderr of a terminal launch, never a persistent log (file names are personal data).
-    private func debugLog(_ s: String) {
-        #if DEBUG
-        FileHandle.standardError.write(Data((s + "\n").utf8))
-        #endif
-    }
+/// Development only: stderr of a terminal launch, never a persistent log (file names are personal data).
+func debugLog(_ s: String) {
+    #if DEBUG
+    FileHandle.standardError.write(Data((s + "\n").utf8))
+    #endif
 }
 
 /// docType display names in a given language (DocTypes.xcstrings), independent of the process's UI language.

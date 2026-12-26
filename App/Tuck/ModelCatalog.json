@@ -1,5 +1,6 @@
 {
   "format": 1,
+  "revision": 1,
   "source": "https://huggingface.co/gfejer/tuck-{id}/resolve/v1/",
   "models": [
     {

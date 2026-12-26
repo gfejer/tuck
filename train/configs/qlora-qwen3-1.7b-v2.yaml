@@ -1,0 +1,30 @@
+# v2: data v2 (+ synthetic batch g2, t3 screenshot labels, host cap) and the short student prompt v2.
+#   .venv/bin/python -m mlx_lm lora -c train/configs/qlora-qwen3-1.7b-v2.yaml
+model: mlx-community/Qwen3-1.7B-4bit
+train: true
+data: train/data/v2
+adapter_path: train/adapters/qwen3-1.7b-v2
+fine_tune_type: lora
+mask_prompt: true
+num_layers: -1            # all 28 layers
+lora_parameters:
+  rank: 16
+  scale: 20.0
+  dropout: 0.05
+  keys: ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
+batch_size: 8
+grad_accumulation_steps: 1
+iters: 1300               # ≈ 2 epochs of 5208 examples (batch 8)
+learning_rate: 1.0e-4
+lr_schedule:
+  name: cosine_decay
+  warmup: 80
+  arguments: [1.0e-4, 1300, 1.0e-6]
+max_seq_length: 2048
+grad_checkpoint: true
+steps_per_report: 20
+steps_per_eval: 200
+val_batches: 25
+save_every: 200
+seed: 1

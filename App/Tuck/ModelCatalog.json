@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "source": "https://huggingface.co/gfejer/tuck-{id}/resolve/v1/",
+  "models": [
+    {
+      "id": "qwen3-4b-v6-q6g32",
+      "kind": "accurate",
+      "peakMemoryGB": 4.4,
+      "msPerDocument": 830,
+      "heldOutAccepted": 58,
+      "files": [
+        {
+          "path": "chat_template.jinja",
+          "size": 4040,
+          "sha256": "40c21f34cf67d8c760ef72f8ad3ae5afad514299d4b06e91dd9a8d705af7b541"
+        },
+        {
+          "path": "config.json",
+          "size": 1022,
+          "sha256": "42d103f555f2be5386d2bba6b4e7b114a2416f1d6c3c69435f379b24625634b6"
+        },
+        {
+          "path": "generation_config.json",
+          "size": 238,
+          "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48"
+        },
+        {
+          "path": "model.safetensors",
+          "size": 3519982913,
+          "sha256": "ddd71d3e4607d967832e604702da8b417527f565b3c2ae2a4dddf537f1f87f88"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "size": 63964,
+          "sha256": "fd6c654909812e2ad5af26caec2d0212964533cfabe489ab993b5cb817a5d287"
+        },
+        {
+          "path": "tokenizer.json",
+          "size": 11422650,
+          "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "size": 729,
+          "sha256": "68bd74ebb6858a5abb6e0a29aca26dad88b45e438c962afdaf34f0d8b2da8464"
+        },
+        {
+          "path": "tuck-model.json",
+          "size": 374,
+          "sha256": "6e20704066738dbd049d5800426c80859d7d2a2545b7b46e390a8b4a9e4b884b"
+        }
+      ]
+    },
+    {
+      "id": "qwen3-1.7b-v7s-q4",
+      "kind": "fast",
+      "peakMemoryGB": 1.8,
+      "msPerDocument": 300,
+      "heldOutAccepted": 47,
+      "files": [
+        {
+          "path": "chat_template.jinja",
+          "size": 4116,
+          "sha256": "87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5"
+        },
+        {
+          "path": "config.json",
+          "size": 989,
+          "sha256": "367b8f9b2c399b11d45f0630a6d8d159eb015b35b2308e6c5e40bc05a92a39b2"
+        },
+        {
+          "path": "model.safetensors",
+          "size": 968080210,
+          "sha256": "e4d7fdf350d9c5b208d7928e2357f2219590c35e41102e8e3e9652e28b1d0e4d"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "size": 49771,
+          "sha256": "b2e5b0437ba3dd97c262018713af2fea5c010a8a95d6e24ee6dd045f4cac8ce0"
+        },
+        {
+          "path": "tokenizer.json",
+          "size": 11422650,
+          "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "size": 729,
+          "sha256": "ee8f6d44bf2353e6d3686c3adaf70e1ccfe9e6ed6822d0ab2f28cafdd7754792"
+        },
+        {
+          "path": "tuck-model.json",
+          "size": 351,
+          "sha256": "50d3a75aa5789d76504d2bca7edbb94494149647158fd14a267a14c2d8e047e6"
+        }
+      ]
+    }
+  ]
+}

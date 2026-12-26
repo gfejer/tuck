@@ -1,0 +1,30 @@
+# First distillation run: QLoRA on the 4-bit base that the app loads (base + adapter, see docs/architecture.md).
+#   .venv/bin/python -m mlx_lm lora -c train/configs/qlora-qwen3-1.7b.yaml
+model: mlx-community/Qwen3-1.7B-4bit
+train: true
+data: train/data/v1
+adapter_path: train/adapters/qwen3-1.7b-v1
+fine_tune_type: lora
+mask_prompt: true
+num_layers: -1            # all 28 layers
+lora_parameters:
+  rank: 16
+  scale: 20.0
+  dropout: 0.05
+  keys: ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
+batch_size: 8
+grad_accumulation_steps: 1
+iters: 1000               # ≈ 2 epochs of 3853 examples (batch 8)
+learning_rate: 1.0e-4
+lr_schedule:
+  name: cosine_decay
+  warmup: 60
+  arguments: [1.0e-4, 1000, 1.0e-6]
+max_seq_length: 2560
+grad_checkpoint: true
+steps_per_report: 20
+steps_per_eval: 200
+val_batches: 25
+save_every: 200
+seed: 1

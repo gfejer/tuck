@@ -1,0 +1,33 @@
+# 4B student on the v6 data (teacher t8 labels, 3-run vote; more course material, fewer screenshots, prompt v3).
+# Settings as qlora-qwen3-4b-v4. The chat template adds an empty <think> block to the target:
+# put it into the prompt at inference (run_model.answer_prefix), or the fused, re-quantized model breaks. Fused
+# models: quantize with --q-group-size 32 (group 64 loses 7 points).
+#   .venv/bin/python -m mlx_lm lora -c train/configs/qlora-qwen3-4b-v6.yaml
+model: mlx-community/Qwen3-4B-Instruct-2507-4bit
+train: true
+data: train/data/v6
+adapter_path: train/adapters/qwen3-4b-v6
+fine_tune_type: lora
+mask_prompt: true
+num_layers: -1            # all 36 layers
+lora_parameters:
+  rank: 16
+  scale: 20.0
+  dropout: 0.05
+  keys: ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
+batch_size: 8
+grad_accumulation_steps: 1
+iters: 1360               # ≈ 2 epochs of 5451 examples (batch 8)
+learning_rate: 5.0e-5        # 1e-4 (as for 1.7B) diverged right after warmup: loss 0.30 → 0.80 → 2.55 at iters 80–120
+lr_schedule:
+  name: cosine_decay
+  warmup: 80
+  arguments: [5.0e-5, 1360, 1.0e-6]
+max_seq_length: 2176
+grad_checkpoint: true
+steps_per_report: 20
+steps_per_eval: 200
+val_batches: 25
+save_every: 200
+seed: 1

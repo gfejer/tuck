@@ -1,0 +1,32 @@
+# Gemma 4 E2B student on the v4 data, the same settings as qlora-qwen3-4b-v4 (apples to apples): untuned it was ahead
+# of Qwen3 4B-2507 (accept~ 30 vs 25) at half the latency. Layers from the 15th on share the KV cache and have no
+# k_proj/v_proj – LoRA skips the keys a layer does not have.
+#   .venv/bin/python -m mlx_lm lora -c train/configs/qlora-gemma4-e2b-v4.yaml
+model: mlx-community/gemma-4-e2b-it-4bit
+train: true
+data: train/data/v4
+adapter_path: train/adapters/gemma4-e2b-v4
+fine_tune_type: lora
+mask_prompt: true
+num_layers: -1            # all 35 layers
+lora_parameters:
+  rank: 16
+  scale: 20.0
+  dropout: 0.05
+  keys: ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
+batch_size: 8
+grad_accumulation_steps: 1
+iters: 1300               # ≈ 2 epochs of 5228 examples (batch 8)
+learning_rate: 5.0e-5     # as for the 4B (1e-4 diverged there)
+lr_schedule:
+  name: cosine_decay
+  warmup: 80
+  arguments: [5.0e-5, 1300, 1.0e-6]
+max_seq_length: 2176
+grad_checkpoint: true
+steps_per_report: 20
+steps_per_eval: 200
+val_batches: 25
+save_every: 200
+seed: 1

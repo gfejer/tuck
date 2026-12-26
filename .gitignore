@@ -1,0 +1,34 @@
+.build/
+.swiftpm/
+*.xcodeproj/xcuserdata/
+.DS_Store
+__pycache__/
+.venv/
+# Personal evaluation files and everything derived from them: never committed
+eval/private/
+eval/public/files/
+eval/public/extracted.jsonl
+eval/public/runs/
+
+# Training corpus: downloaded third-party files, metadata dumps, extracted text – regenerable, too large, copyrighted;
+# the lists of source URLs may name private people
+train/sources/
+train/corpus/
+train/data/
+train/adapters/
+train/models/
+
+# Held-out eval set: not published, so that it stays unseen
+eval/holdout/
+
+# App: the Xcode project is generated from App/project.yml (XcodeGen)
+App/Tuck.xcodeproj/
+App/Tuck/Info.plist
+App/Tuck/Tuck.entitlements
+
+# Claude Code: personal, machine-local settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Test builds for testers (App/make-test-build.sh)
+App/dist/

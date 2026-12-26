@@ -1,0 +1,235 @@
+{
+  "comment": "Naming-model contract shared by the Python eval/training tools (eval/tools/naming.py) and the app (TuckCore Naming.swift): docType vocabulary, prompts, output limits and the deterministic rules' data. The keys and prompts are trained into the model weights - changing them needs a retrained model.",
+  "defaultPromptVersion": "v1",
+  "docTypes": [
+    {
+      "key": "invoice",
+      "description": "invoice, bill, pro forma invoice, receipt, payment confirmation"
+    },
+    {
+      "key": "statement",
+      "description": "bank or account statement"
+    },
+    {
+      "key": "contract",
+      "description": "contract, agreement, terms and conditions"
+    },
+    {
+      "key": "ticket",
+      "description": "travel ticket, admission ticket, boarding pass"
+    },
+    {
+      "key": "booking",
+      "description": "accommodation or appointment booking confirmation"
+    },
+    {
+      "key": "certificate",
+      "description": "certificate, diploma, official attestation, medical fitness certificate"
+    },
+    {
+      "key": "form",
+      "description": "form to fill in (blank or filled), application form"
+    },
+    {
+      "key": "letter",
+      "description": "letter, notice, official notification letter"
+    },
+    {
+      "key": "guide",
+      "description": "information leaflet, how-to guide, course requirements, curriculum, bill explainer"
+    },
+    {
+      "key": "lecture",
+      "description": "lecture slides or lecture notes written by the teacher"
+    },
+    {
+      "key": "notes",
+      "description": "personal or summary notes, worked-out exam topics"
+    },
+    {
+      "key": "exercise",
+      "description": "practice problem set, worksheet, homework assignment sheet"
+    },
+    {
+      "key": "exam",
+      "description": "midterm, exam, test paper, school-leaving or language exam paper (with or without solutions)"
+    },
+    {
+      "key": "homework",
+      "description": "submitted/solved homework, assignment, project documentation"
+    },
+    {
+      "key": "essay",
+      "description": "essay, composition, literary analysis"
+    },
+    {
+      "key": "presentation",
+      "description": "a student's own slide presentation"
+    },
+    {
+      "key": "book",
+      "description": "book, textbook, book chapter"
+    },
+    {
+      "key": "article",
+      "description": "newspaper/blog article, scientific paper"
+    },
+    {
+      "key": "whitepaper",
+      "description": "product brochure, whitepaper, catalog"
+    },
+    {
+      "key": "datasheet",
+      "description": "component or technical datasheet"
+    },
+    {
+      "key": "manual",
+      "description": "user manual, schematic, technical documentation"
+    },
+    {
+      "key": "spec",
+      "description": "requirements specification, project brief"
+    },
+    {
+      "key": "spreadsheet",
+      "description": "spreadsheet, measurement data"
+    },
+    {
+      "key": "screenshot",
+      "description": "screenshot (title describes what is visible)"
+    },
+    {
+      "key": "photo",
+      "description": "photograph"
+    },
+    {
+      "key": "image",
+      "description": "other image: graphic, figure, AI-generated image, diagram"
+    },
+    {
+      "key": "other",
+      "description": "none of the above"
+    }
+  ],
+  "docTypeAliases": {
+    "receipt": "invoice"
+  },
+  "skipDocTypes": [
+    "image",
+    "photo",
+    "screenshot"
+  ],
+  "languageNames": {
+    "hu": "Hungarian",
+    "en": "English",
+    "de": "German"
+  },
+  "prompts": {
+    "v1": "You name downloaded files. Read the file information and reply with ONLY a JSON object:\n{\"docType\": \"<key>\", \"title\": <string or null>, \"issuer\": <string or null>}\n\ndocType – exactly one key:\n${types}\n\ntitle – short content title, at most ~60 characters, sentence case.\n- Write it in the document's own language; never translate it.\n- Do not repeat the document type (invoice → \"Electricity\", not \"Electricity invoice\").\n- No dates, serial numbers, IDs or file-name debris like \"(1)\" or \"final_v2\" unless they are the actual content (e.g. \"Calculus exam 2023\").\n- A course or subject name may be included; the name of a private person may not.\n- Screenshot: describe what is visible, in ${ulang}.\n- Photo or image with no readable text: null, unless the file name is meaningful.\n\nissuer – short everyday name of the organization that issued the document (\"MVM\", \"BME\", \"NAV\", \"AWS\"), without legal suffixes.\nOnly when an organization actually issued it: invoice, receipt, certificate, contract, letter, university exam or course page, datasheet, whitepaper.\nnull for worksheets by a teacher, own notes, homework, presentations, photos. A private person is never an issuer.",
+    "v2": "Name the downloaded file. Reply with ONLY a JSON object: {\"docType\": \"<key>\", \"title\": <string or null>, \"issuer\": <string or null>}\ndocType keys: ${keys}.\nUser language: ${ulang}.",
+    "v3": "Name the downloaded file. Reply with ONLY a JSON object: {\"docType\": \"<key>\", \"title\": <string or null>, \"issuer\": <string or null>}\ndocType keys: ${keys}."
+  },
+  "maxTitle": 80,
+  "maxIssuer": 60,
+  "slideExtensions": [
+    ".key",
+    ".odp",
+    ".pps",
+    ".ppsx",
+    ".ppt",
+    ".pptm",
+    ".pptx"
+  ],
+  "issuerGenericWords": [
+    "a",
+    "ag",
+    "altalanos",
+    "and",
+    "az",
+    "bank",
+    "bt",
+    "cie",
+    "co",
+    "college",
+    "company",
+    "corp",
+    "de",
+    "del",
+    "der",
+    "des",
+    "die",
+    "du",
+    "egyetem",
+    "el",
+    "es",
+    "et",
+    "eurl",
+    "for",
+    "gimnazium",
+    "gmbh",
+    "group",
+    "hivatal",
+    "inc",
+    "iskola",
+    "kft",
+    "kg",
+    "la",
+    "las",
+    "le",
+    "llc",
+    "los",
+    "ltd",
+    "mbh",
+    "nyrt",
+    "of",
+    "office",
+    "ohg",
+    "sa",
+    "sarl",
+    "sas",
+    "sasu",
+    "sau",
+    "school",
+    "se",
+    "sl",
+    "slu",
+    "the",
+    "und",
+    "university",
+    "y",
+    "zrt"
+  ],
+  "issuerAliases": {
+    "bme": [
+      "budapesti muszaki",
+      "budapest university of technology"
+    ],
+    "elte": [
+      "eotvos lorand"
+    ],
+    "szte": [
+      "szegedi tudomanyegyetem",
+      "university of szeged"
+    ],
+    "pte": [
+      "pecsi tudomanyegyetem",
+      "university of pecs"
+    ],
+    "mate": [
+      "magyar agrar",
+      "hungarian university of agriculture"
+    ],
+    "nav": [
+      "nemzeti ado"
+    ],
+    "oh": [
+      "oktatasi hivatal"
+    ],
+    "bkk": [
+      "budapesti kozlekedesi"
+    ],
+    "mav": [
+      "magyar allamvasutak"
+    ]
+  }
+}

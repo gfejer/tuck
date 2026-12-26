@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g transform="rotate(-8 512 430)">
+    <path d="M392 190 H592 L672 270 V680 H352 V230 Q352 190 392 190 Z" fill="#FFFFFF"/>
+    <path d="M592 190 V246 Q592 270 616 270 H672 Z" fill="#FAD3B6"/>
+    <rect x="410" y="320" width="204" height="28" rx="14" fill="#F2A06E"/>
+    <rect x="410" y="384" width="166" height="22" rx="11" fill="#F8CDB0"/>
+    <rect x="410" y="436" width="196" height="22" rx="11" fill="#F8CDB0"/>
+  </g>
+</svg>

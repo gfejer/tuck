@@ -25,7 +25,7 @@ download finished (FSEvents on the watched folder)
 
 | Topic | Decision | Reason |
 |---|---|---|
-| Model | Own fine-tuned Qwen3 4B, and a 1.7B for Macs with 8 GB | Apple's Foundation Models do not support Hungarian; the best untuned small model got about a third of the names right |
+| Model | Own fine-tuned Qwen3 4B, and a 1.7B for Macs with 8 GB | Apple's Foundation Models do not support all of Tuck's languages; the best untuned small model got about a third of the names right |
 | Runtime | MLX-Swift with constrained JSON decoding | Same weights and numerics as in training and evaluation; faster than llama.cpp; constrained decoding costs nothing |
 | Date in the name | The download date, at the end | The document's own date is often ambiguous. Finder cuts long names in the middle, and at the end the date puts recurring documents in order |
 | Title language | The document's language, never translated | Only the type and the folders follow the language you choose |
@@ -72,10 +72,10 @@ A document that is already open follows the rename: Preview and TextEdit update 
 
 ### Broken text
 
-- **Vision OCR does not support Hungarian.** It reads ő and ű as other letters: only about 10% of the words containing
-  them came through intact.
-- **Old Hungarian PDFs** show õ/û (Latin-1 fonts) or ı/ő (Central European fonts) instead of ő/ű. `TextCleaner` swaps
-  them back when the rest of the text looks Hungarian.
+- **Vision OCR does not support every language.** It reads letters it does not know as similar ones: in one such
+  language only about 10% of the words containing them came through intact.
+- **Old PDFs** can show the wrong accented letters, because their fonts use another character set. `TextCleaner` swaps
+  them back when the rest of the text makes the language clear.
 - **Old TeX PDFs** put the accent before the letter as a separate character (`caf´e`). It has to be joined before Unicode
   normalization, which would turn it into a space.
 - Not solved: Word ligatures exported as garbage, a scanner's own bad OCR layer, and XFA forms, where only a "requires

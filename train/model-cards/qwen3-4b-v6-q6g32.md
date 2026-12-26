@@ -4,7 +4,6 @@ base_model: Qwen/Qwen3-4B-Instruct-2507
 library_name: mlx
 pipeline_tag: text-generation
 language:
-- hu
 - en
 tags:
 - mlx
@@ -31,7 +30,7 @@ the model's). Tuck is free and open source: [github.com/gfejer/tuck](https://git
 | Base model | [Qwen/Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) (Apache 2.0) |
 | Fine-tuning | QLoRA with [mlx-lm](https://github.com/ml-explore/mlx-lm) on the 4-bit base: rank 16, all 36 layers, all attention and MLP projections, about 2 epochs of 5,451 examples |
 | Shipped form | Adapter fused, re-quantized to 6 bits (group size 32), 3.3 GB |
-| Languages | Mostly Hungarian and English documents; titles stay in the document's language |
+| Languages | English documents come out best; most other languages are hardly tested yet. Titles stay in the document's language |
 | Held-out accuracy | 58% of documents with type, title and issuer all right (teacher model: 64%) |
 | Speed, memory | About 0.83 s per document (median, M5 Pro), 4.4 GB at peak |
 
@@ -85,10 +84,10 @@ path of the download URL, without query), `File type:` (`pdf, N pages`, `docx`, 
 
 - **Data:** about 5,500 documents. Real public documents: PDFs from the CC-MAIN-2021-31 corpus
   ([Digital Corpora](https://digitalcorpora.org)) and Office files from [Common Crawl](https://commoncrawl.org)
-  (mostly Hungarian and educational sites). Synthetic documents written by the teacher model (invoices, receipts,
+  (many from school and university sites). Synthetic documents written by the teacher model (invoices, receipts,
   statements, tickets, bookings, letters, contracts, forms, course material), some as simulated scans and photos.
-  Screenshots of public web pages. About 60% Hungarian and a third English. Part of the data was run through Apple
-  Vision OCR, so the model has seen real OCR noise.
+  Screenshots of public web pages. About a third of the documents are in English. Part of the data was run through
+  Apple Vision OCR, so the model has seen real OCR noise.
 - **Labels:** distilled from DeepSeek V4.1-Flash (whose terms allow distillation), three runs per document with a
   majority vote.
 - **No user data:** the author's personal files are used only for evaluation, never for training or labelling.
@@ -105,7 +104,7 @@ are usable as they are.
 ## Limitations
 
 - Built for the Tuck prompt and input format; it is not a general chat model.
-- Trained mainly on Hungarian and English documents; other languages work less well.
+- English documents come out best. Most other languages are hardly tested yet, so expect more mistakes there.
 - Titles can be too generic or too detailed, and the issuer is sometimes the site the file came from rather than the
   organization that issued it. The app drops an issuer that the document never mentions.
 - The `screenshot`, `photo` and `image` types are still in the vocabulary, but the app leaves images alone.

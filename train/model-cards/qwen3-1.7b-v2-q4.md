@@ -4,7 +4,6 @@ base_model: Qwen/Qwen3-1.7B
 library_name: mlx
 pipeline_tag: text-generation
 language:
-- hu
 - en
 tags:
 - mlx
@@ -36,7 +35,7 @@ the model's). Tuck is free and open source: [github.com/gfejer/tuck](https://git
 | Base model | [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) (Apache 2.0) |
 | Fine-tuning | QLoRA with [mlx-lm](https://github.com/ml-explore/mlx-lm) on the 4-bit base: rank 16, all 28 layers, all attention and MLP projections, about 2 epochs of 5,208 examples |
 | Shipped form | Adapter fused, quantized to 4 bits, 0.97 GB |
-| Languages | Mostly Hungarian and English documents; titles stay in the document's language |
+| Languages | English documents come out best; most other languages are hardly tested yet. Titles stay in the document's language |
 | Held-out accuracy | 47% of documents with type, title and issuer all right (the 4B model: 58%, the teacher: 64%) |
 | Speed, memory | About 0.3 s per document (median, M5 Pro), 1.8 GB at peak |
 
@@ -60,7 +59,7 @@ system = ('Name the downloaded file. Reply with ONLY a JSON object: '
           'docType keys: invoice, statement, contract, ticket, booking, certificate, form, letter, guide, lecture, '
           'notes, exercise, exam, homework, essay, presentation, book, article, whitepaper, datasheet, manual, spec, '
           'spreadsheet, screenshot, photo, image, other.\n'
-          'User language: Hungarian.')
+          'User language: English.')
 user = '''File name: download.pdf
 Source: billing.example-energy.com/documents/download
 File type: pdf, 2 pages
@@ -88,10 +87,11 @@ path of the download URL, without query), `File type:` (`pdf, N pages`, `docx`, 
 
 - **Data:** about 5,200 documents. Real public documents: PDFs from the CC-MAIN-2021-31 corpus
   ([Digital Corpora](https://digitalcorpora.org)) and Office files from [Common Crawl](https://commoncrawl.org)
-  (mostly Hungarian and educational sites). Synthetic documents written by the teacher model (invoices, receipts,
+  (many from school and university sites). Synthetic documents written by the teacher model (invoices, receipts,
   statements, tickets, bookings, letters, contracts, forms, course material), some as simulated scans and photos.
-  Screenshots of public web pages and a few [Wikimedia Commons](https://commons.wikimedia.org) photos. Part of the
-  data was run through Apple Vision OCR, so the model has seen real OCR noise.
+  Screenshots of public web pages and a few [Wikimedia Commons](https://commons.wikimedia.org) photos. About a third
+  of the documents are in English. Part of the data was run through Apple Vision OCR, so the model has seen real OCR
+  noise.
 - **Labels:** distilled from DeepSeek V4.1-Flash (whose terms allow distillation).
 - **No user data:** the author's personal files are used only for evaluation, never for training or labelling.
 - **Settings:** learning rate 1e-4, cosine decay, 80 warm-up steps, batch 8, 1,300 steps, loss on the answer only.
@@ -105,7 +105,7 @@ leniently, and the issuer matches. On the held-out set this model gets 47% right
 ## Limitations
 
 - Built for the Tuck prompt and input format; it is not a general chat model.
-- Trained mainly on Hungarian and English documents; other languages work less well.
+- English documents come out best. Most other languages are hardly tested yet, so expect more mistakes there.
 - Less accurate than the 4B model, mostly in the issuer. Titles can be too generic or too detailed, and the
   issuer is sometimes the site the file came from rather than the organization that issued it. The app drops an
   issuer that the document never mentions.

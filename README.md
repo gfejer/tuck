@@ -21,9 +21,16 @@ folder based on what the document is: its type, what it is about, and who issued
 fine-tuned for this one job, does the reading, entirely on your Mac. Everything that is not a document is sorted by
 format when you ask Tuck to tidy up.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/panel-dark.png">
+    <img src="docs/panel.png" width="466" alt="Tuck's panel under the menu bar. It suggests a new name for scan_00231.pdf, Invoice - Electricity - Acme Energy - 2026-12-26, and the folder Invoices and Receipts, with the buttons Skip and Rename.">
+  </picture>
+</p>
+
 ```text
 ~/Downloads
-  scan_00231.pdf       →  Documents/Invoices and Receipts/Invoice - Electricity supply - Nordlicht Energy - 2026-12-26.pdf
+  scan_00231.pdf       →  Documents/Invoices and Receipts/Invoice - Electricity - Acme Energy - 2026-12-26.pdf
   e-ticket-7Q2KDX.pdf  →  Documents/Travel/Ticket - Lisbon to Frankfurt - Lufthansa - 2026-11-22.pdf
   Untitled.docx        →  Documents/Contracts and Legal/Contract - Apartment Lease - 2026-11-25.docx
   audio (3).mp3        →  Audio/Mira Lund - Paper Boats.mp3

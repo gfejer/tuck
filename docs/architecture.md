@@ -124,6 +124,10 @@ writes it.
   `NSDraggingDestination`), or the method is silently never called.
 - On macOS 26 a window whose `NSHostingController` sizes itself can send AppKit into a layout loop. Size it by hand from a
   plain `NSViewController` (`FittingController`).
+- When the menu bar is full, macOS hides the leftmost icons (macOS 27 puts them behind a « button), and a new icon starts
+  there. An app cannot choose its place: the undocumented `NSStatusItem Preferred Position` default has no effect on
+  macOS 27.3. `NSStatusItem.isVisible` stays true for a hidden icon, but the `occlusionState` of its button's window
+  tells. A popover still opens where the icon would be, so opening Tuck again shows the panel.
 - A menu-bar app's window reopens on the Space where it first appeared unless it has `.moveToActiveSpace`.
 - `CFFIXED_USER_HOME` isolates files but not `UserDefaults`. A second copy for testing needs its own bundle identifier.
 - With an ad-hoc signature macOS asks for folder access again after every build.

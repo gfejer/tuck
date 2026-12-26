@@ -2107,6 +2107,34 @@
         }
       }
     },
+    "macOS is hiding Tuck's icon, probably because the menu bar is full. Open Tuck again to get back here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS blendet das Symbol von Tuck aus, wahrscheinlich weil die Menüleiste voll ist. Öffne Tuck noch einmal, um wieder hierher zu kommen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS oculta el icono de Tuck, probablemente porque la barra de menús está llena. Vuelve a abrir Tuck para regresar aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS masque l’icône de Tuck, sans doute parce que la barre des menus est pleine. Rouvrez Tuck pour revenir ici."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A macOS elrejtette a Tuck ikonját, valószínűleg azért, mert tele van a menüsor. Ha újra megnyitod a Tuckot, megint ide jutsz."
+          }
+        }
+      }
+    },
     "Model": {
       "localizations": {
         "de": {

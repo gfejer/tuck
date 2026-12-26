@@ -221,8 +221,14 @@ final class AppModel {
         case .failed(let message): return .failed(.modelNotLoaded(message))
         }
     }
-    /// The popover shows a hint that Tuck lives in the menu bar (once, after the welcome window).
-    var showMenuBarTip = false
+    enum MenuBarTip {
+        case livesHere
+        /// The menu bar is full.
+        case iconHidden
+    }
+
+    /// A hint at the top of the popover (after the welcome window, or when Tuck was opened again).
+    var menuBarTip: MenuBarTip?
     /// Suggestions waiting for a decision, oldest first; the popover shows the first.
     private(set) var queue: [Suggestion] = []
     /// Files being read and named right now.

@@ -145,6 +145,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         #endif
     }
+
+    /// Tuck was opened again while it runs (Applications folder, Spotlight): the panel unfolds. This is the way in when
+    /// the menu bar is full and macOS hides the icon.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if model?.status == .needsModel {
+            welcome?.show()
+        } else {
+            statusItem?.reveal()
+        }
+        return false
+    }
 }
 
 /// The Services menu entry for files selected in Finder: they open in the batch window.
@@ -257,10 +268,14 @@ final class StatusItemController: NSObject, NSPopoverDelegate, NSWindowDelegate,
         if popover.isShown { popover.performClose(nil) }
     }
 
-    /// Unfolds the popover with a hint that Tuck lives here (after the welcome window).
+    /// Icons that do not fit in the menu bar are hidden by macOS; `NSStatusItem.isVisible` stays true then.
+    private var isIconShown: Bool { item.button?.window?.occlusionState.contains(.visible) ?? false }
+
+    /// Unfolds the popover with a hint that Tuck lives here (after the welcome window, or when Tuck is opened again). It
+    /// also works without the icon: the popover then unfolds where the icon would be.
     func reveal() {
         guard !popover.isShown else { return }
-        model.showMenuBarTip = true
+        model.menuBarTip = isIconShown ? .livesHere : .iconHidden
         openedBySuggestion = false
         NSApp.activate(ignoringOtherApps: true)
         show()
@@ -297,7 +312,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate, NSWindowDelegate,
         }
         openedBySuggestion = false
         item.button?.highlight(false)
-        model.showMenuBarTip = false
+        model.menuBarTip = nil
     }
 
     /// Right click: a small menu, attached to the item only while it is shown (a left click opens the popover).

@@ -16,10 +16,20 @@ struct MainView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if model.showMenuBarTip {
+            if let tip = model.menuBarTip {
                 Label {
-                    Text("Tuck lives here in the menu bar. When a document arrives, its suggestion shows up here.")
-                        .fixedSize(horizontal: false, vertical: true)
+                    Group {
+                        switch tip {
+                        case .livesHere:
+                            Text("Tuck lives here in the menu bar. When a document arrives, its suggestion shows up here.")
+                        case .iconHidden:
+                            Text("""
+                                macOS is hiding Tuck's icon, probably because the menu bar is full. Open Tuck again to get \
+                                back here.
+                                """)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: "menubar.arrow.up.rectangle")
                         .foregroundStyle(.tint)

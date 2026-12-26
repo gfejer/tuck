@@ -44,6 +44,8 @@ whether you trust it.
 3. In *System Settings › Privacy & Security*, scroll down to *Security* and choose *Open Anyway*.
 4. Choose a language and a model in the welcome window. The model is downloaded once (1 or 3.5 GB).
 
+Tuck lives in the menu bar. If its icon does not fit there, open Tuck again and its panel appears.
+
 *Settings › Updates* looks for a new version of Tuck and of its models, when you press the button or once a week if you
 turn that on. A new model takes one click; a new version of the app you download from Releases.
 
